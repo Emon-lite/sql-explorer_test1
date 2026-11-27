@@ -38,10 +38,9 @@ export function CompareDialectsPanel({
       <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <p>
-          <strong>Automatic query translation is coming later:</strong> the{' '}
-          <code className="font-mono">POST /api/query/compare</code> endpoint is not
-          active yet, so your current query is not translated automatically. Below is a
-          verified static reference for row-limiting syntax.
+          <strong>Reference only:</strong> these examples show equivalent row-limiting
+          syntax. This panel does not translate or run your current query, so no
+          backend comparison endpoint is required.
         </p>
       </div>
 

@@ -52,11 +52,11 @@ export function AppLayout() {
               </span>
             ) : (
               <span
-                title="Connected to backend API"
+                title="Requests use the configured backend API; availability is checked per request."
                 className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Live Backend
+                Backend API
               </span>
             )}
           </div>

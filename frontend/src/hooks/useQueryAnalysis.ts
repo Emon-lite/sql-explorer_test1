@@ -15,54 +15,52 @@ export interface UseQueryAnalysisResult {
   networkError: string | null;
 }
 
+interface AnalysisState {
+  requestKey: string;
+  analysis: AnalyzeQueryResponse | null;
+  networkError: string | null;
+}
+
 export function useQueryAnalysis({
   query,
   dialect,
   datasetId,
   debounceMs = 300,
 }: UseQueryAnalysisParams): UseQueryAnalysisResult {
-  const [analysis, setAnalysis] = useState<AnalyzeQueryResponse | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [networkError, setNetworkError] = useState<string | null>(null);
+  const [state, setState] = useState<AnalysisState>({
+    requestKey: '',
+    analysis: null,
+    networkError: null,
+  });
   const requestSeqRef = useRef(0);
+  const requestKey = JSON.stringify([query, dialect, datasetId]);
+  const hasQuery = Boolean(query.trim());
 
   useEffect(() => {
-    const trimmed = query.trim();
-    const seq = ++requestSeqRef.current;
-
-    if (!trimmed) {
-      setAnalysis(null);
-      setIsAnalyzing(false);
-      setNetworkError(null);
-      return;
-    }
+    const sequence = ++requestSeqRef.current;
+    if (!query.trim()) return;
 
     const controller = new AbortController();
-    setIsAnalyzing(true);
-    setNetworkError(null);
-
     const timer = window.setTimeout(async () => {
       try {
         const result = await analyzeQuery(
           { query, dialect, datasetId },
           controller.signal
         );
-        if (requestSeqRef.current === seq) {
-          setAnalysis(result);
-          setIsAnalyzing(false);
+        if (requestSeqRef.current === sequence) {
+          setState({ requestKey, analysis: result, networkError: null });
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        if (requestSeqRef.current === seq) {
-          setAnalysis(null);
-          setNetworkError(
-            err instanceof Error
-              ? err.message
-              : 'Failed to analyze query. Please try again.'
-          );
-          setIsAnalyzing(false);
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (requestSeqRef.current === sequence) {
+          setState({
+            requestKey,
+            analysis: null,
+            networkError:
+              err instanceof Error
+                ? err.message
+                : 'Failed to analyze query. Please try again.',
+          });
         }
       }
     }, debounceMs);
@@ -71,7 +69,17 @@ export function useQueryAnalysis({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [query, dialect, datasetId, debounceMs]);
+  }, [query, dialect, datasetId, debounceMs, requestKey]);
 
-  return { analysis, isAnalyzing, networkError };
+  if (!hasQuery) {
+    return { analysis: null, isAnalyzing: false, networkError: null };
+  }
+  if (state.requestKey !== requestKey) {
+    return { analysis: null, isAnalyzing: true, networkError: null };
+  }
+  return {
+    analysis: state.analysis,
+    isAnalyzing: false,
+    networkError: state.networkError,
+  };
 }

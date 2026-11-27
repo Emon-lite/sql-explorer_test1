@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Code2, Eye, Layers, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DEFAULT_DATASET_ID } from '../config';
 import type { PlaygroundLaunchState } from '../types/api';
 
 const LEARNING_STEPS = [
@@ -58,7 +59,7 @@ export function HomePage() {
   const starterLaunchState: PlaygroundLaunchState = {
     query: 'SELECT Name, CGPA\nFROM Student\nWHERE CGPA > 3.42;',
     dialect: 'mysql',
-    datasetId: 'university-demo-v1',
+    datasetId: DEFAULT_DATASET_ID,
   };
 
   return (
@@ -185,7 +186,7 @@ export function HomePage() {
                     {
                       query: topic.sampleQuery,
                       dialect: 'mysql',
-                      datasetId: 'university-demo-v1',
+                      datasetId: DEFAULT_DATASET_ID,
                       lessonSlug: topic.slug,
                       lessonTitle: topic.title,
                     } satisfies PlaygroundLaunchState

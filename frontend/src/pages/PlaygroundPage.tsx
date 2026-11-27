@@ -10,12 +10,12 @@ import { ResultTable } from '../components/results/ResultTable';
 import { SchemaReferencePanel } from '../features/datasets/SchemaReferencePanel';
 import { CompareDialectsPanel } from '../features/dialects/CompareDialectsPanel';
 import { useQueryAnalysis } from '../hooks/useQueryAnalysis';
+import { DEFAULT_DATASET_ID } from '../config';
 import {
   evaluateQuery,
   getDatasetSchema,
   getDatasets,
 } from '../services/explorerApi';
-import { DEFAULT_DATASET_ID } from '../services/mockData';
 import type {
   DatasetSchema,
   DatasetSummary,
@@ -55,7 +55,18 @@ const STARTER_PRESETS: Array<{ label: string; dialect: SqlDialect; query: string
 export function PlaygroundPage() {
   const location = useLocation();
   const launch = (location.state as PlaygroundLaunchState | null) ?? {};
+  const launchKey = [
+    location.key,
+    launch.query,
+    launch.dialect,
+    launch.datasetId,
+    launch.lessonSlug,
+  ].join('|');
 
+  return <PlaygroundWorkspace key={launchKey} launch={launch} />;
+}
+
+function PlaygroundWorkspace({ launch }: { launch: PlaygroundLaunchState }) {
   const initialQuery =
     launch.query ?? 'SELECT Name, CGPA\nFROM Student\nWHERE CGPA > 3.42;';
   const initialDialect: SqlDialect = launch.dialect ?? 'mysql';
@@ -66,8 +77,12 @@ export function PlaygroundPage() {
   const [datasetId, setDatasetId] = useState<string>(initialDatasetId);
 
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
-  const [schema, setSchema] = useState<DatasetSchema | null>(null);
-  const [schemaLoading, setSchemaLoading] = useState<boolean>(true);
+  const [schemaState, setSchemaState] = useState<{
+    datasetId: string;
+    schema: DatasetSchema | null;
+  }>({ datasetId: '', schema: null });
+  const schemaLoading = schemaState.datasetId !== datasetId;
+  const schema = schemaLoading ? null : schemaState.schema;
 
   const [result, setResult] = useState<EvaluateQueryResponse | null>(null);
   const [resultSnapshot, setResultSnapshot] = useState<{
@@ -78,16 +93,6 @@ export function PlaygroundPage() {
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
   const [evalError, setEvalError] = useState<string | null>(null);
   const [showCompareDialects, setShowCompareDialects] = useState<boolean>(false);
-
-  // Sync if user navigates here from a new lesson "Try it" click
-  useEffect(() => {
-    if (launch.query !== undefined) setQuery(launch.query);
-    if (launch.dialect !== undefined) setDialect(launch.dialect);
-    if (launch.datasetId !== undefined) setDatasetId(launch.datasetId);
-    setResult(null);
-    setResultSnapshot(null);
-    setEvalError(null);
-  }, [launch.query, launch.dialect, launch.datasetId]);
 
   // Load dataset list once
   useEffect(() => {
@@ -104,19 +109,16 @@ export function PlaygroundPage() {
     };
   }, []);
 
-  // Load schema when dataset changes
+  // Load schema when dataset changes. The dataset key keeps an old schema from
+  // appearing while a new dataset request is still in flight.
   useEffect(() => {
     let active = true;
-    setSchemaLoading(true);
     getDatasetSchema(datasetId)
       .then((data) => {
-        if (active) setSchema(data);
+        if (active) setSchemaState({ datasetId, schema: data });
       })
       .catch(() => {
-        if (active) setSchema(null);
-      })
-      .finally(() => {
-        if (active) setSchemaLoading(false);
+        if (active) setSchemaState({ datasetId, schema: null });
       });
     return () => {
       active = false;

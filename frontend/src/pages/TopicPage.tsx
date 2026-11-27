@@ -13,26 +13,29 @@ export function TopicPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
-  const [topic, setTopic] = useState<TopicDetail | null>(null);
+  const [topicState, setTopicState] = useState<{
+    slug: string;
+    topic: TopicDetail | null;
+    error: string | null;
+  }>({ slug: '', topic: null, error: null });
   const [dialect, setDialect] = useState<SqlDialect>('mysql');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const loading = topicState.slug !== slug;
+  const topic = loading ? null : topicState.topic;
+  const error = loading ? null : topicState.error;
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     getTopicBySlug(slug)
       .then((data) => {
-        if (!active) return;
-        setTopic(data);
-        setError(null);
+        if (active) setTopicState({ slug, topic: data, error: null });
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Topic not found.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        setTopicState({
+          slug,
+          topic: null,
+          error: err instanceof Error ? err.message : 'Topic not found.',
+        });
       });
 
     return () => {

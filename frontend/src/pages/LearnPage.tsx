@@ -11,7 +11,6 @@ export function LearnPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     getTopics()
       .then((data) => {
         if (!active) return;

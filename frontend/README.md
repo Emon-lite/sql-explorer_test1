@@ -1,13 +1,24 @@
 # SQL Explorer — Frontend
 
-React + TypeScript + Vite web interface for **SQL Explorer**, supporting **MySQL (`mysql`)** and **Microsoft SQL Server (`tsql`)**.
+React + TypeScript + Vite interface for the experimental SQL Explorer. It supports MySQL and Microsoft SQL Server (T-SQL) learning examples and connects to the Flask backend in `Emon-lite/backend_test11`.
 
-## Setup & Run
-1. `cd frontend`
-2. `npm install`
-3. `cp .env.example .env`
-4. `npm run dev` (opens http://localhost:5173/)
+## Local setup
 
-## Environment Variables (`frontend/.env`)
-- `VITE_USE_MOCK_API=true` — Uses local typed mock fixtures (`src/services/mockApi.ts`). Set to `false` for the live backend.
-- `VITE_API_BASE_URL=http://localhost:4000` — Backend HTTP server URL when mock mode is off.
+1. Start the backend on port 5000 (see [`../docs/SETUP.md`](../docs/SETUP.md)).
+2. Run:
+
+   ```bash
+   npm ci
+   cp .env.example .env
+   npm run dev
+   ```
+
+The frontend uses the live API by default and Vite proxies same-origin `/api/*` requests to the backend. Mock responses are only available when explicitly enabled during development; production builds always use the backend.
+
+## Commands
+
+- `npm test` — frontend API contract tests
+- `npm run lint` — ESLint
+- `npm run build` — TypeScript check and Vite production build
+
+See [`../docs/API_INTEGRATION_AUDIT.md`](../docs/API_INTEGRATION_AUDIT.md) for the feature-to-endpoint map and known limitations.

@@ -183,7 +183,7 @@ function buildTableLookups(store: TableStore) {
 }
 
 function resolveTableName(rawName: string, tableLookup: Map<string, string>): string | null {
-  const cleaned = rawName.replace(/[`\[\]]/g, '').trim().toLowerCase();
+  const cleaned = rawName.replaceAll('`', '').replaceAll('[', '').replaceAll(']', '').trim().toLowerCase();
   return tableLookup.get(cleaned) ?? null;
 }
 
@@ -192,7 +192,7 @@ function resolveColumnReference(
   activeTables: { table: string; alias: string }[],
   columnLookup: Map<string, Map<string, string>>
 ): { key: string; displayName: string } | null {
-  const cleaned = ref.replace(/[`\[\]]/g, '').trim();
+  const cleaned = ref.replaceAll('`', '').replaceAll('[', '').replaceAll(']', '').trim();
   if (cleaned === '*') return { key: '*', displayName: '*' };
 
   const dotIdx = cleaned.indexOf('.');
@@ -563,7 +563,7 @@ function resolveCtesIfPresent(
     if (!nameMatch) break;
     const cteName = nameMatch[1];
     let depth = 0;
-    let openIdx = cursor.indexOf('(');
+    const openIdx = cursor.indexOf('(');
     let closeIdx = -1;
     for (let i = openIdx; i < cursor.length; i += 1) {
       if (cursor[i] === '(') depth += 1;
@@ -1001,8 +1001,8 @@ function analyzeAndParse(request: AnalyzeQueryRequest): {
 
   // Parse FROM + JOINs
   const joins: ParsedJoin[] = [];
-  let baseTableToken = '';
-  let baseAlias = '';
+  let baseTableToken: string;
+  let baseAlias: string;
 
   const joinSplitRegex = /\b(INNER\s+JOIN|LEFT\s+(?:OUTER\s+)?JOIN|RIGHT\s+(?:OUTER\s+)?JOIN|FULL\s+(?:OUTER\s+)?JOIN|CROSS\s+JOIN|JOIN)\b/i;
   if (joinSplitRegex.test(rest)) {

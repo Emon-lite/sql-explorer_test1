@@ -90,6 +90,7 @@ export interface EvaluateQueryResponse {
   columns: ResultColumn[];
   rows: ResultCell[][];
   rowCount: number;
+  truncated?: boolean;
 }
 
 export interface ApiErrorResponse {

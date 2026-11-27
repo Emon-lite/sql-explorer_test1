@@ -4,8 +4,9 @@ import type {
   ResultCell,
   TopicDetail,
 } from '../types/api';
+import { DEFAULT_DATASET_ID } from '../config';
 
-export const DEFAULT_DATASET_ID = 'university-demo-v1';
+export { DEFAULT_DATASET_ID };
 
 export const MOCK_DATASETS: DatasetSummary[] = [
   {

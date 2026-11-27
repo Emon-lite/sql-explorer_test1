@@ -14,4 +14,8 @@
 - `GET /api/datasets` -> `DatasetSummary[]`
 - `GET /api/datasets/:id/schema` -> `DatasetSchema`
 - `POST /api/query/analyze` -> Request `{ query, dialect, datasetId }`, Response `{ status, datasetId, dialect, concepts, explanation, breakdown, diagnostics }`
-- `POST /api/query/evaluate` -> Request `{ query, dialect, datasetId }`, Response `{ status: "success", datasetId, dialect, columns, rows, rowCount }`
+- `POST /api/query/evaluate` -> Request `{ query, dialect, datasetId }`, Response `{ status: "success", datasetId, dialect, columns, rows, rowCount, truncated? }`
+
+`CompareDialectsPanel` is a static syntax reference. It does not translate or execute the current query, so it does not require a `/api/query/compare` endpoint.
+
+The live backend currently returns one dataset (`university-demo-v1`). The client can render a picker when the API later returns multiple datasets; no second dataset is presently available.
