@@ -7,7 +7,7 @@
 - Debounced analysis and explicit result evaluation use `POST /api/query/analyze` and `POST /api/query/evaluate` with the shared `{ query, dialect, datasetId }` contract.
 - The backend handles the read-only SELECT examples from all 32 topic briefings, including the tested MySQL/T-SQL row-limit, date, null-handling, CTE, join, aggregate, subquery, set, window, view, and EXPLAIN cases.
 - API error envelopes, unknown dataset/topic handling, dialect mismatch diagnostics, and CORS behavior are covered by backend and frontend tests.
-- Mocks are opt-in in development. A production build always uses the backend API; the mock module is lazy-loaded only when development mock mode is enabled.
+- Mocks are opt-in in development. A production build always uses the backend API and does not emit the mock module into its bundle.
 - SQL execution is read-only, limited to the university sample relations and approved functions, uses a bounded result size and execution budget, and rejects multiple statements and write operations.
 
 ## Deliberate limitations

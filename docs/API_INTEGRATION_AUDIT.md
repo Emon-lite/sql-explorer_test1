@@ -35,7 +35,7 @@ Error responses use `{ "status": "error", "error": { "code": "...", "message": "
 
 ## Audit findings addressed
 
-1. Live `getTopics()` and `getTopicBySlug()` had always used mocks; both now use the backend unless explicit development mock mode is enabled.
+1. Live `getTopics()` and `getTopicBySlug()` had always used mocks; all API methods now use the backend unless explicit development mock mode is enabled. The mock module is omitted from production bundles.
 2. The backend served only five topics while the frontend contained 32; the backend now serves the full frontend curriculum data.
 3. The frontend defaulted to mock mode and a port that did not match Flask; it now defaults to the live API and uses a same-origin Vite `/api` proxy to Flask on port 5000.
 4. Dialect handling now gives explicit MySQL/T-SQL diagnostics for `TOP` versus `LIMIT`, T-SQL `EXPLAIN`/`WITH RECURSIVE`, MySQL `FULL OUTER JOIN`/bracket quoting, and T-SQL backtick quoting instead of accepting SQLite-only syntax silently.
